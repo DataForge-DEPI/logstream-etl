@@ -1,0 +1,24 @@
+services:
+  spark-processor:
+    image: apache/spark:3.5.1
+    container_name: spark-processor
+    user: root
+    working_dir: /opt/spark/work-dir
+    command: tail -f /dev/null
+    volumes:
+      - ./scripts:/opt/spark/work-dir/scripts
+    environment:
+      - RAW_JSON_PATH=hdfs://namenode:8020/raw_logs/*.json
+      - PROCESSED_PARQUET_PATH=hdfs://namenode:8020/processed_logs
+      - METRICS_PARQUET_PATH=hdfs://namenode:8020/aggregated_logs
+      - QUARANTINE_PARQUET_PATH=hdfs://namenode:8020/quarantine_logs
+      - PATH=/opt/spark/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+      - PYTHONPATH=/opt/spark/python:/opt/spark/python/lib/py4j-0.10.9.7-src.zip
+    ports:
+      - "4040:4040"
+    networks:
+      - pipeline-net
+
+networks:
+  pipeline-net:
+    external: true
