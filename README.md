@@ -11,9 +11,9 @@
                                                                        │
                                                                        ▼
 [Dashboard / BI] ◀── [dbt Models] ◀── [Snowflake DWH] ◀── [PySpark Processing]
-                                  ▲
-                                  │
-                         [Apache Airflow]
+                                  ▲                        ├─ /processed_logs
+                                  │                        ├─ /aggregated_logs
+                         [Apache Airflow]                  └─ /quarantine_logs
 ```
 
 ---
@@ -24,7 +24,7 @@
 |---|---|---|---|
 | **1. Streaming Ingestion** | Apache Kafka & Zookeeper | ✅ مكتمل | [README_kafka.md](./README_kafka.md) |
 | **2. Distributed Data Lake** | Hadoop HDFS (`namenode` & `datanode`) | ✅ مكتمل | [README_hdfs.md](./README_hdfs.md) |
-| **3. Batch Processing & Cleaning** | Apache Spark (PySpark) | ⏳ قيد التنفيذ | — |
+| **3. Batch Processing & Cleaning** | Apache Spark (PySpark) | ✅ مكتمل | [README_spark.md](./README_spark.md) |
 | **4. Cloud Data Warehouse** | Snowflake | ⏳ قيد التنفيذ | — |
 | **5. Analytics Engineering** | dbt (Data Build Tool) | ⏳ قيد التنفيذ | — |
 | **6. Orchestration & Visualization** | Apache Airflow & BI Dashboard | ⏳ قيد التنفيذ | — |
@@ -35,21 +35,42 @@
 
 ### 1. سحب المشروع
 ```powershell
-git clone [https://github.com/DataForge-DEPI/logstream-etl.git](https://github.com/DataForge-DEPI/logstream-etl.git)
+git clone https://github.com/DataForge-DEPI/logstream-etl.git
 cd logstream-etl
 ```
 
-### 2. تشغيل بيئة Kafka و Hadoop
+### 2. تشغيل بيئة Kafka و Hadoop و Spark
 ```powershell
 docker compose -f docker-compose.kafka.yml up -d
 docker compose -f docker-compose.hadoop.yml up -d
+docker compose -f docker-compose.spark.yml up -d
 ```
 
 ### 3. تهيئة HDFS وتشغيل ضخ وسحب الـ 500,000 سجل
 ```powershell
-docker exec -it namenode hdfs dfs -mkdir -p /raw_logs /processed_logs /aggregated_logs
-docker exec -it namenode hdfs dfs -chmod -R 777 /raw_logs /processed_logs /aggregated_logs
+docker exec -it namenode hdfs dfs -mkdir -p /raw_logs /processed_logs /aggregated_logs /quarantine_logs
+docker exec -it namenode hdfs dfs -chmod -R 777 /raw_logs /processed_logs /aggregated_logs /quarantine_logs
 python -m pip install kafka-python
 python scripts/kafka_producer.py --rate 0 --count 500000
 python scripts/kafka_consumer_hdfs.py
 ```
+
+### 4. تشغيل معالجة PySpark والتحقق من مخرجات Parquet
+```powershell
+docker exec -it spark-processor spark-submit --master local[*] /opt/spark/work-dir/scripts/spark_batch_processor.py
+'from pyspark.sql import SparkSession; spark = SparkSession.builder.getOrCreate(); df = spark.read.parquet("hdfs://namenode:8020/processed_logs"); m = spark.read.parquet("hdfs://namenode:8020/aggregated_logs"); print("Clean Rows:", df.count()); df.show(5); print("Metrics Rows:", m.count()); m.show(5)' | docker exec -i spark-processor python3 -
+```
+
+---
+
+## مسارات البيانات الجاهزة في HDFS (للمراحل التالية)
+
+| المسار في HDFS | الطبقة | الوصف |
+|---|---|---|
+| `hdfs://namenode:8020/processed_logs` | **Silver Layer** | السجلات النظيفة والمثرية بصيغة Parquet مقسمة حسب `event_date` (جاهزة للتحميل في Snowflake). |
+| `hdfs://namenode:8020/aggregated_logs` | **Gold Layer** | مؤشرات الأداء اليومية لكل خدمة ومسار (`total_requests`, `error_rate_pct`, متوسط وأقصى زمن استجابة). |
+| `hdfs://namenode:8020/quarantine_logs` | **Quarantine** | السجلات المرفوضة أثناء فحص الجودة مع عمود `dq_failure_reason`. |
+
+### واجهات المتابعة (Web UIs)
+* **Hadoop HDFS NameNode:** `http://localhost:9870`
+* **Apache Spark UI:** `http://localhost:4040`
