@@ -4,3 +4,7 @@
 __pycache__/
 venv/
 .env
+
+tmp_hdfs_parquet/
+.env
+__pycache__/
