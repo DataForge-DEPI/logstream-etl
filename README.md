@@ -25,7 +25,7 @@
 | **1. Streaming Ingestion** | Apache Kafka & Zookeeper | ✅ مكتمل | [README_kafka.md](./README_kafka.md) |
 | **2. Distributed Data Lake** | Hadoop HDFS (`namenode` & `datanode`) | ✅ مكتمل | [README_hdfs.md](./README_hdfs.md) |
 | **3. Batch Processing & Cleaning** | Apache Spark (PySpark) | ✅ مكتمل | [README_spark.md](./README_spark.md) |
-| **4. Cloud Data Warehouse** | Snowflake |  ✅ مكتمل  |[stage_4_snowflake_documentation.md]|
+| **4. Cloud Data Warehouse** | Snowflake |  ✅ مكتمل  |[README_snowflake.md](./README_snowflake.md)|
 | **5. Analytics Engineering** | dbt (Data Build Tool) | ⏳ قيد التنفيذ | — |
 | **6. Orchestration & Visualization** | Apache Airflow & BI Dashboard | ⏳ قيد التنفيذ | — |
 
