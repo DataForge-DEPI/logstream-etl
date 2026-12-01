@@ -1,0 +1,14 @@
+version: 2
+
+sources:
+  - name: raw
+    database: LOG_ANALYTICS_DB
+    schema: RAW
+    description: Raw Snowflake tables loaded by Stage 4.
+    tables:
+      - name: processed_logs
+        identifier: PROCESSED_LOGS
+        description: Event-level processed application logs (Silver layer).
+      - name: aggregated_logs
+        identifier: AGGREGATED_LOGS
+        description: Daily service and endpoint aggregates (Gold layer).

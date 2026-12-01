@@ -1,0 +1,50 @@
+version: 2
+
+models:
+  - name: dim_services
+    description: One row per distinct service and endpoint combination.
+    columns:
+      - name: service_key
+        data_tests: [not_null, unique]
+      - name: service
+        data_tests: [not_null]
+      - name: endpoint
+        data_tests: [not_null]
+
+  - name: fct_log_events
+    description: Event-grain fact table for processed application requests.
+    columns:
+      - name: event_ts
+        data_tests: [not_null]
+      - name: event_date
+        data_tests: [not_null]
+      - name: service
+        data_tests: [not_null]
+      - name: endpoint
+        data_tests: [not_null]
+      - name: status_code
+        data_tests: [not_null]
+      - name: response_time_ms
+        data_tests:
+          - not_null
+
+  - name: mart_daily_service_kpis
+    description: Daily request and performance KPIs by service and endpoint for BI.
+    columns:
+      - name: event_date
+        data_tests: [not_null]
+      - name: service
+        data_tests: [not_null]
+      - name: endpoint
+        data_tests: [not_null]
+      - name: total_requests
+        data_tests: [not_null]
+      - name: error_requests
+        data_tests: [not_null]
+      - name: error_rate_pct
+        data_tests: [not_null]
+      - name: avg_response_time_ms
+        data_tests: [not_null]
+      - name: max_response_time_ms
+        data_tests: [not_null]
+

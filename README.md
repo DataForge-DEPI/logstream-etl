@@ -26,7 +26,7 @@
 | **2. Distributed Data Lake** | Hadoop HDFS (`namenode` & `datanode`) | ✅ مكتمل | [README_hdfs.md](./README_hdfs.md) |
 | **3. Batch Processing & Cleaning** | Apache Spark (PySpark) | ✅ مكتمل | [README_spark.md](./README_spark.md) |
 | **4. Cloud Data Warehouse** | Snowflake | ✅ مكتمل | [README_snowflake.md](./README_snowflake.md) |
-| **5. Analytics Engineering** | dbt (Data Build Tool) | ⏳ قيد التنفيذ | — |
+| **5. Analytics Engineering** | dbt (Data Build Tool) | ✅ مكتمل | [README_dbt.md](./README_dbt.md) |
 | **6. Orchestration & Visualization** | Apache Airflow & BI Dashboard | ⏳ قيد التنفيذ | — |
 
 ---

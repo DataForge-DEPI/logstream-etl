@@ -8,3 +8,10 @@ venv/
 tmp_hdfs_parquet/
 .env
 __pycache__/
+
+dbt_project/target/
+dbt_project/dbt_packages/
+dbt_project/logs/
+profiles.yml
+tmp_hdfs_parquet/
+.env

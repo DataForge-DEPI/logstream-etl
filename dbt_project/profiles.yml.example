@@ -1,0 +1,16 @@
+# Copy this file to ~/.dbt/profiles.yml and set SNOWFLAKE_PASSWORD in your shell.
+# Never commit the local profiles.yml or place a password in this file.
+logstream_etl:
+  target: dev
+  outputs:
+    dev:
+      type: snowflake
+      account: tu18973.eu-central-2.aws
+      user: "{{ env_var('SNOWFLAKE_USER') }}"
+      password: "{{ env_var('SNOWFLAKE_PASSWORD') }}"
+      role: "{{ env_var('SNOWFLAKE_ROLE', 'ACCOUNTADMIN') }}"
+      warehouse: COMPUTE_WH
+      database: LOG_ANALYTICS_DB
+      schema: STAGING
+      threads: 4
+      client_session_keep_alive: false
