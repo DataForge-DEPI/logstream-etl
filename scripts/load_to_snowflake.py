@@ -36,7 +36,7 @@ def prompt_non_empty(prompt_text: str, secret: bool = False) -> str:
 
 
 def get_snowflake_connection():
-    account = os.getenv("SNOWFLAKE_ACCOUNT", "tu18973.eu-central-2.aws")
+    account = os.getenv("SNOWFLAKE_ACCOUNT", "")
     user = os.getenv("SNOWFLAKE_USER") or prompt_non_empty("Enter Snowflake Email/User: ")
     password = os.getenv("SNOWFLAKE_PASSWORD") or prompt_non_empty("Enter Snowflake Password: ", secret=True)
 

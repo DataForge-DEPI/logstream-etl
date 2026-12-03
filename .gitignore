@@ -1,17 +1,28 @@
+# Environment & Secrets
+.env
+.streamlit/secrets.toml
+profiles.yml
+
+# Python
+__pycache__/
+*.py[cod]
+venv/
+.venv/
+
+# Raw & Processed Data Files
 *.json
 *.jsonl
 *.parquet
-__pycache__/
-venv/
-.env
-
 tmp_hdfs_parquet/
-.env
-__pycache__/
 
+# dbt Artifacts
 dbt_project/target/
 dbt_project/dbt_packages/
 dbt_project/logs/
-profiles.yml
-tmp_hdfs_parquet/
-.env
+
+# Airflow Runtime
+airflow/logs/
+airflow/*.db
+airflow/*.cfg
+airflow/*.pid
+logs/

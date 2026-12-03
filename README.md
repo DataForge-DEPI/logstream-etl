@@ -1,53 +1,54 @@
 # LogStream ETL — End-to-End Log Analytics Platform
 
-منصة متكاملة لمعالجة وتحليل سجلات الخوادم (**Server Logs**) من البث اللحظي حتى لوحة المؤشرات النهائية، تم بناؤها كمشروع جماعي ضمن مبادرة رواد مصر الرقمية (**DEPI**) بواسطة فريق **DataForge-DEPI**.
+An enterprise-grade, end-to-end Data Engineering platform for ingesting, processing, modeling, orchestrating, and visualizing server logs—from real-time streaming to executive BI dashboards. Built as a capstone project under the **Digital Egypt Pioneers Initiative (DEPI)** by **DataForge-DEPI**.
 
 ---
 
-## معمارية المشروع (Pipeline Architecture)
+## Pipeline Architecture
 
 ```text
 [Kafka Producer] ──▶ [Apache Kafka] ──▶ [Batch Consumer] ──▶ [Hadoop HDFS (/raw_logs)]
                                                                        │
                                                                        ▼
-[Dashboard / BI] ◀── [dbt Models] ◀── [Snowflake DWH] ◀── [PySpark Processing]
-                                  ▲                        ├─ /processed_logs
-                                  │                        ├─ /aggregated_logs
-                         [Apache Airflow]                  └─ /quarantine_logs
+[Streamlit & Power BI] ◀── [dbt Models] ◀── [Snowflake DWH] ◀── [PySpark Processing]
+                                       ▲                        ├─ /processed_logs
+                                       │                        ├─ /aggregated_logs
+                              [Apache Airflow]                  └─ /quarantine_logs
 ```
 
 ---
 
-## مراحل المشروع وتوزيع الفريق
+## Project Stages & Documentation
 
-| المرحلة | الأداة المستخدمة | الحالة | التوثيق |
+| Stage | Component / Tool | Status | Documentation |
 |---|---|---|---|
-| **1. Streaming Ingestion** | Apache Kafka & Zookeeper | ✅ مكتمل | [README_kafka.md](./README_kafka.md) |
-| **2. Distributed Data Lake** | Hadoop HDFS (`namenode` & `datanode`) | ✅ مكتمل | [README_hdfs.md](./README_hdfs.md) |
-| **3. Batch Processing & Cleaning** | Apache Spark (PySpark) | ✅ مكتمل | [README_spark.md](./README_spark.md) |
-| **4. Cloud Data Warehouse** | Snowflake | ✅ مكتمل | [README_snowflake.md](./README_snowflake.md) |
-| **5. Analytics Engineering** | dbt (Data Build Tool) | ✅ مكتمل | [README_dbt.md](./README_dbt.md) |
-| **6. Orchestration & Visualization** | Apache Airflow & BI Dashboard | ⏳ قيد التنفيذ | — |
+| **1. Streaming Ingestion** | Apache Kafka & Zookeeper | ✅ Completed | [README_kafka.md](./README_kafka.md) |
+| **2. Distributed Data Lake** | Hadoop HDFS (`namenode` & `datanode`) | ✅ Completed | [README_hdfs.md](./README_hdfs.md) |
+| **3. Batch Processing & Cleaning** | Apache Spark (PySpark) | ✅ Completed | [README_spark.md](./README_spark.md) |
+| **4. Cloud Data Warehouse** | Snowflake (`RAW`, `STAGING`, `MARTS`) | ✅ Completed | [README_snowflake.md](./README_snowflake.md) |
+| **5. Analytics Engineering** | dbt (Data Build Tool) | ✅ Completed | [README_dbt.md](./README_dbt.md) |
+| **6. Workflow Orchestration** | Apache Airflow (Docker) | ✅ Completed | `airflow/dags/log_analytics_pipeline.py` |
+| **7. BI & Visualization** | Streamlit & Power BI Desktop | ✅ Completed | `dashboard/` |
 
 ---
 
-## التشغيل السريع (للمراحل الجاهزة)
+## Quick Start & Execution Guide
 
-### 1. سحب المشروع
-```powershell
+### 1. Clone the Repository
+```bash
 git clone https://github.com/DataForge-DEPI/logstream-etl.git
 cd logstream-etl
 ```
 
-### 2. تشغيل بيئة Kafka و Hadoop و Spark
-```powershell
+### 2. Start Streaming & Big Data Infrastructure
+```bash
 docker compose -f docker-compose.kafka.yml up -d
 docker compose -f docker-compose.hadoop.yml up -d
 docker compose -f docker-compose.spark.yml up -d
 ```
 
-### 3. تهيئة HDFS وتشغيل ضخ وسحب الـ 500,000 سجل
-```powershell
+### 3. Initialize HDFS & Stream 500,000 Server Log Events
+```bash
 docker exec -it namenode hdfs dfs -mkdir -p /raw_logs /processed_logs /aggregated_logs /quarantine_logs
 docker exec -it namenode hdfs dfs -chmod -R 777 /raw_logs /processed_logs /aggregated_logs /quarantine_logs
 python -m pip install kafka-python
@@ -55,45 +56,89 @@ python scripts/kafka_producer.py --rate 0 --count 500000
 python scripts/kafka_consumer_hdfs.py
 ```
 
-### 4. تشغيل معالجة PySpark والتحقق من مخرجات Parquet
-```powershell
+### 4. Run PySpark Batch Processing & Quality Quarantine
+```bash
 docker exec -it spark-processor spark-submit --master local[*] /opt/spark/work-dir/scripts/spark_batch_processor.py
-'from pyspark.sql import SparkSession; spark = SparkSession.builder.getOrCreate(); df = spark.read.parquet("hdfs://namenode:8020/processed_logs"); m = spark.read.parquet("hdfs://namenode:8020/aggregated_logs"); print("Clean Rows:", df.count()); df.show(5); print("Metrics Rows:", m.count()); m.show(5)' | docker exec -i spark-processor python3 -
 ```
 
-### 5. تهيئة مستودع البيانات السحابي (Snowflake) وتحميل البيانات
-1. نفّذ محتوى ملف `sql/snowflake_setup.sql` داخل **Snowflake Worksheet** لإنشاء `COMPUTE_WH` وقاعدة البيانات `LOG_ANALYTICS_DB` والـ Stage والجداول.
-2. ثبّت مكتبة الاتصال وشغّل سكريبت سحب ملفات Parquet من HDFS ورفعها إلى Snowflake:
-```powershell
+### 5. Configure Snowflake Data Warehouse & Security
+1. Run `sql/snowflake_setup.sql` in a **Snowflake Worksheet** to provision `COMPUTE_WH`, `LOG_ANALYTICS_DB`, schemas (`RAW`, `STAGING`, `MARTS`), and the read-only BI role (`DASHBOARD_READER` / `DASHBOARD_USER`).
+2. Load the processed Parquet datasets from HDFS into Snowflake:
+```bash
+cp .env.example .env
+# Update .env with your Snowflake credentials
 python -m pip install snowflake-connector-python
 python scripts/load_to_snowflake.py
 ```
 
+### 6. Orchestrate Transformations & Data Quality Tests with Apache Airflow
+1. Start the containerized Airflow stack:
+```bash
+docker compose -f docker-compose.airflow.yml up -d --build
+```
+2. Open `http://localhost:8085` (credentials: `admin` / `admin`), unpause **`log_analytics_etl_pipeline`**, and click **Trigger DAG** to automatically run:
+   - `prepare_dbt_profile` → Generates isolated dbt credentials inside the container
+   - `verify_snowflake_raw_data` → Validates non-empty source tables in `LOG_ANALYTICS_DB.RAW`
+   - `dbt_connection_check` → Verifies Snowflake connectivity (`dbt debug`)
+   - `dbt_run_models` → Builds `STAGING` views and `MARTS` dimensional/fact tables
+   - `dbt_test_quality` → Executes 18+ automated schema and data integrity tests (`dbt test`)
+   - `notify_bi_dashboards_ready` → Certifies marts readiness for BI consumption
+
+### 7. Launch Interactive BI Dashboards
+* **Streamlit Web App:**
+```bash
+cp .streamlit/secrets.toml.example .streamlit/secrets.toml
+# Configure DASHBOARD_USER read-only credentials in .streamlit/secrets.toml
+pip install -r dashboard/requirements.txt
+streamlit run dashboard/app.py
+```
+* **Power BI Desktop:** Open `dashboard/log_analytics.pbix` and connect using the `DASHBOARD_USER` read-only role.
+
 ---
 
-## مسارات البيانات في HDFS (Data Lake)
+## Data Architecture Layers
 
-| المسار في HDFS | الطبقة | الوصف |
+### Hadoop HDFS Data Lake
+| HDFS Path | Layer | Description |
 |---|---|---|
-| `hdfs://namenode:8020/processed_logs` | **Silver Layer** | السجلات النظيفة والمثرية بصيغة Parquet مقسمة حسب `event_date` (تم تحميلها إلى Snowflake). |
-| `hdfs://namenode:8020/aggregated_logs` | **Gold Layer** | مؤشرات الأداء اليومية لكل خدمة ومسار (`total_requests`, `error_rate_pct`, متوسط وأقصى زمن استجابة). |
-| `hdfs://namenode:8020/quarantine_logs` | **Quarantine** | السجلات المرفوضة أثناء فحص الجودة مع عمود `dq_failure_reason`. |
+| `hdfs://namenode:8020/raw_logs` | **Bronze** | Raw JSON log batches ingested from Apache Kafka. |
+| `hdfs://namenode:8020/processed_logs` | **Silver** | Cleansed, enriched Parquet logs partitioned by `event_date` (500,000 rows). |
+| `hdfs://namenode:8020/aggregated_logs` | **Gold** | Pre-aggregated daily service & endpoint KPIs (36 summary rows). |
+| `hdfs://namenode:8020/quarantine_logs` | **Quarantine** | Malformed or invalid log records tagged with `dq_failure_reason`. |
+
+### Snowflake Cloud Data Warehouse (`LOG_ANALYTICS_DB`)
+| Schema / Object | Layer | Description |
+|---|---|---|
+| `RAW.PROCESSED_LOGS` & `RAW.AGGREGATED_LOGS` | **Raw** | Landing tables loaded from HDFS Parquet outputs. |
+| `STAGING.STG_PROCESSED_LOGS` & `STG_AGGREGATED_LOGS` | **Staging** | Standardized dbt views with latency tiers and HTTP status classifications. |
+| `MARTS.DIM_SERVICES` | **Marts** | Service and endpoint dimension table with surrogate keys. |
+| `MARTS.FCT_LOG_EVENTS` | **Marts** | Granular fact table capturing request timestamps, status codes, and latency. |
+| `MARTS.MART_DAILY_SERVICE_KPIS` | **Marts** | Executive KPI mart (`total_requests`, `error_rate_pct`, `avg_response_time_ms`, `max_response_time_ms`). |
 
 ---
 
-## جداول مستودع البيانات الجاهزة في Snowflake (للمرحلة الخامسة - dbt)
+## Visual Walkthrough
 
-* **Account:** `tu18973.eu-central-2.aws` | **Warehouse:** `COMPUTE_WH` | **Database:** `LOG_ANALYTICS_DB`
+### Apache Airflow Orchestration (`log_analytics_etl_pipeline`)
+![Airflow DAG Graph](docs/screenshots/stage6_airflow/airflow_dag_success.png)
 
-| الجدول / الـ Schema | الطبقة | عدد الصفوف | الوصف |
-|---|---|---|---|
-| `LOG_ANALYTICS_DB.RAW.PROCESSED_LOGS` | **Raw / Silver** | 500,000 | جميع أحداث السجلات المنظّفة والمهيأة للنمذجة في `dbt`. |
-| `LOG_ANALYTICS_DB.RAW.AGGREGATED_LOGS` | **Raw / Gold** | 36 | ملخصات الأداء اليومية المجمّعة لكل خدمة ومسار. |
-| `LOG_ANALYTICS_DB.STAGING` & `MARTS` | **Analytics (dbt)** | — | الـ Schemas المستهدفة لبناء نماذج التحويل وجداول الحقائق والأبعاد. |
+### dbt Transformations & Snowflake Marts
+| dbt Run Execution | dbt Quality Tests |
+|---|---|
+| ![dbt run](docs/screenshots/stage5_dbt/dbt_run.jpg) | ![dbt test](docs/screenshots/stage5_dbt/dbt_test.jpg) |
+
+| Snowflake Staging Views | Snowflake Marts Tables |
+|---|---|
+| ![Snowflake Staging](docs/screenshots/stage5_dbt/snowflake_staging_views.png) | ![Snowflake Marts](docs/screenshots/stage5_dbt/snowflake_marts_tables.png) |
+
+### BI Dashboards (Streamlit & Power BI)
+![BI Dashboards](docs/screenshots/stage7_dashboards/bi_dashboard_overview.png)
 
 ---
 
-### واجهات المتابعة (Web UIs)
+## Monitoring & Web Interfaces
 * **Hadoop HDFS NameNode:** `http://localhost:9870`
-* **Apache Spark UI:** `http://localhost:4040`
-* **Snowflake Web UI:** `https://app.snowflake.com/eu-central-2.aws/tu18973`
+* **Apache Spark Master UI:** `http://localhost:4040`
+* **Apache Airflow Web UI:** `http://localhost:8085`
+* **Streamlit Analytics App:** `http://localhost:8501`
+* **Snowflake Web UI:** `https://app.snowflake.com/<region>/<account>`
