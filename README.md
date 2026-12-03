@@ -27,8 +27,8 @@ An enterprise-grade, end-to-end Data Engineering platform for ingesting, process
 | **3. Batch Processing & Cleaning** | Apache Spark (PySpark) | ✅ Completed | [README_spark.md](./README_spark.md) |
 | **4. Cloud Data Warehouse** | Snowflake (`RAW`, `STAGING`, `MARTS`) | ✅ Completed | [README_snowflake.md](./README_snowflake.md) |
 | **5. Analytics Engineering** | dbt (Data Build Tool) | ✅ Completed | [README_dbt.md](./README_dbt.md) |
-| **6. Workflow Orchestration** | Apache Airflow (Docker) | ✅ Completed | `airflow/dags/log_analytics_pipeline.py` |
-| **7. BI & Visualization** | Streamlit & Power BI Desktop | ✅ Completed | `dashboard/` |
+| **6. Workflow Orchestration** | Apache Airflow (Docker) | ✅ Completed | [README_airflow.md](./README_airflow.md) |
+| **7. BI & Visualization** | Streamlit & Power BI Desktop | ✅ Completed | [README_dashboards.md](./README_dashboards.md) |
 
 ---
 
