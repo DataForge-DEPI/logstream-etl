@@ -243,8 +243,8 @@ def run_pipeline():
     df_metrics.coalesce(1).write.mode("overwrite").parquet(metrics_parquet_path)
     df_metrics.show(20, truncate=False)
 
-    write_to_snowflake(df_clean, os.getenv("SNOWFLAKE_CLEAN_TABLE", "CLEAN_SERVER_LOGS"))
-    write_to_snowflake(df_metrics, os.getenv("SNOWFLAKE_METRICS_TABLE", "SERVICE_ENDPOINT_METRICS"))
+    #write_to_snowflake(df_clean, os.getenv("SNOWFLAKE_CLEAN_TABLE", "CLEAN_SERVER_LOGS"))
+    #write_to_snowflake(df_metrics, os.getenv("SNOWFLAKE_METRICS_TABLE", "SERVICE_ENDPOINT_METRICS"))
 
     df_bronze.unpersist()
     df_clean.unpersist()
