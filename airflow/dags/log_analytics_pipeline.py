@@ -24,7 +24,7 @@ def setup_dbt_profile(**context):
       account: "{os.environ['SNOWFLAKE_ACCOUNT']}"
       user: "{os.environ['SNOWFLAKE_USER']}"
       password: "{os.environ['SNOWFLAKE_PASSWORD']}"
-      role: "{os.environ.get('SNOWFLAKE_ROLE', 'ACCOUNTADMIN')}"
+      role: "{os.environ.get('SNOWFLAKE_ROLE', 'LOGSTREAM_ETL')}"
       database: "{os.environ.get('SNOWFLAKE_DATABASE', 'LOG_ANALYTICS_DB')}"
       warehouse: "{os.environ.get('SNOWFLAKE_WAREHOUSE', 'COMPUTE_WH')}"
       schema: STAGING
@@ -40,7 +40,7 @@ def verify_snowflake_raw_data(**context):
         account=os.environ["SNOWFLAKE_ACCOUNT"],
         user=os.environ["SNOWFLAKE_USER"],
         password=os.environ["SNOWFLAKE_PASSWORD"],
-        role=os.environ.get("SNOWFLAKE_ROLE", "ACCOUNTADMIN"),
+        role=os.environ.get("SNOWFLAKE_ROLE", "LOGSTREAM_ETL"),
         warehouse=os.environ.get("SNOWFLAKE_WAREHOUSE", "COMPUTE_WH"),
         database=os.environ.get("SNOWFLAKE_DATABASE", "LOG_ANALYTICS_DB"),
         schema="RAW",
