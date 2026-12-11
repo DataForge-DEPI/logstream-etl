@@ -32,7 +32,7 @@ services:
           --lastname Galal \
           --role Admin \
           --email admin@dataforge.local \
-          --password admin
+          --password admin  || true
 
   airflow-webserver:
     build: ./airflow
