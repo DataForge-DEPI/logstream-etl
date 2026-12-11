@@ -128,7 +128,7 @@ docker exec -it spark-processor spark-submit --master local[*] /opt/spark/work-d
 ```bash
 cp .env.example .env
 # Update .env with your Snowflake credentials
-python -m pip install snowflake-connector-python
+python -m pip install snowflake-connector-python python-dotenv
 python scripts/load_to_snowflake.py
 ```
 
