@@ -4,6 +4,10 @@ import shutil
 import subprocess
 from pathlib import Path
 import snowflake.connector
+from dotenv import load_dotenv
+
+load_dotenv()
+
 
 LOCAL_STAGE_DIR = Path("./tmp_hdfs_parquet")
 HDFS_PATHS = {
