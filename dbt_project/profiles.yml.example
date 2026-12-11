@@ -8,7 +8,7 @@ logstream_etl:
       account: "{{ env_var('SNOWFLAKE_ACCOUNT') }}"
       user: "{{ env_var('SNOWFLAKE_USER') }}"
       password: "{{ env_var('SNOWFLAKE_PASSWORD') }}"
-      role: "{{ env_var('SNOWFLAKE_ROLE', 'ACCOUNTADMIN') }}"
+      role: "{{ env_var('SNOWFLAKE_ROLE', 'LOGSTREAM_ETL') }}"
       warehouse: COMPUTE_WH
       database: LOG_ANALYTICS_DB
       schema: STAGING
