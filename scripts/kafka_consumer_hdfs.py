@@ -25,7 +25,7 @@ def main():
         TOPIC,
         bootstrap_servers=BOOTSTRAP,
         auto_offset_reset="earliest",
-        enable_auto_commit=True,
+        enable_auto_commit=False,
         group_id="hdfs_raw_consumer_group",
         value_deserializer=lambda m: json.loads(m.decode("utf-8")),
         consumer_timeout_ms=10000
@@ -47,6 +47,7 @@ def main():
                     for record in batch:
                         f.write(json.dumps(record) + "\n")
                 upload_to_hdfs(local_path, filename)
+                consumer.commit()
                 print(f"[✔] Batch {batch_count} ({len(batch)} records) saved to HDFS: {HDFS_RAW_DIR}/{filename}")
                 batch = []
 
@@ -59,6 +60,8 @@ def main():
                 for record in batch:
                     f.write(json.dumps(record) + "\n")
             upload_to_hdfs(local_path, filename)
+            consumer.commit()
+
             print(f"[✔] Final Batch {batch_count} ({len(batch)} records) saved to HDFS: {HDFS_RAW_DIR}/{filename}")
 
     finally:
