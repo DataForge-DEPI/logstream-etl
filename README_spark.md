@@ -84,9 +84,3 @@ This module reads raw JSON server logs stored in Hadoop HDFS, enforces data qual
 | `CLEAN_PARQUET_PATH` | `hdfs://namenode:8020/processed_logs` | Output HDFS path for cleaned Parquet |
 | `METRICS_PARQUET_PATH` | `hdfs://namenode:8020/aggregated_logs` | Output HDFS path for aggregated metrics |
 | `QUARANTINE_PARQUET_PATH` | `hdfs://namenode:8020/quarantine_logs` | Output HDFS path for rejected records |
-| `SNOWFLAKE_URL` | *(optional)* | Snowflake account URL |
-| `SNOWFLAKE_USER` | *(optional)* | Snowflake username |
-| `SNOWFLAKE_PASSWORD` | *(optional)* | Snowflake password |
-| `SNOWFLAKE_DB` | `LOGSTREAM_DB` | Target Snowflake database |
-| `SNOWFLAKE_SCHEMA` | `PUBLIC` | Target Snowflake schema |
-| `SNOWFLAKE_WAREHOUSE` | `COMPUTE_WH` | Target Snowflake warehouse |
