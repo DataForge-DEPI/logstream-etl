@@ -10,7 +10,7 @@ This module automates the end-to-end ELT transformation and data quality pipelin
 - **DAG File:** `airflow/dags/log_analytics_pipeline.py`
 - **Docker Compose:** `docker-compose.airflow.yml`
 - **Custom Image:** `airflow/Dockerfile` (includes `dbt-snowflake` and `snowflake-connector-python`)
-- **Web UI:** `http://localhost:8085`
+- **Web UI:** `http://localhost:8500`
 
 ### Pipeline Tasks (6-Step Execution Flow)
 1. **`prepare_dbt_profile`**: Dynamically generates an isolated `profiles.yml` inside the container from environment variables (`.env`).
@@ -29,7 +29,7 @@ This module automates the end-to-end ELT transformation and data quality pipelin
    ```bash
    docker compose -f docker-compose.airflow.yml up -d --build
    ```
-3. Open `http://localhost:8085` (`admin` / `admin`), unpause **`log_analytics_etl_pipeline`**, and click **Trigger DAG**.
+3. Open `http://localhost:8500` (`admin` / `admin`), unpause **`log_analytics_etl_pipeline`**, and click **Trigger DAG**.
 
 ---
 
