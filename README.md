@@ -120,7 +120,7 @@ docker exec -it spark-processor spark-submit --master local[*] /opt/spark/work-d
 
 > **Before you run this step:** `sql/snowflake_setup.sql` contains placeholders, not passwords. Replace `<YOUR_PASSWORD_HERE>` with your own password for each user before executing it. Keep real credentials only in your local `.env` and `.streamlit/secrets.toml`, which must never be committed.
 
-1. Run `sql/snowflake_setup.sql` in a **Snowflake Worksheet** to provision `COMPUTE_WH`, `LOG_ANALYTICS_DB`, schemas (`RAW`, `STAGING`, `MARTS`), and the read-only BI role (`DASHBOARD_READER` / `DASHBOARD_USER`). Set your own password for `DATAFORGE_USER` and `DASHBOARD_USER` first.
+1. Run `sql/snowflake_setup.sql` in a **Snowflake Worksheet** to provision `COMPUTE_WH`, `LOG_ANALYTICS_DB`, schemas (`RAW`, `STAGING`, `MARTS`), the least-privilege ETL role (LOGSTREAM_ETL), and the read-only BI role (`DASHBOARD_READER` / `DASHBOARD_USER`). Set your own password for `DATAFORGE_USER` and `DASHBOARD_USER` first.
 2. Load the processed Parquet datasets from HDFS into Snowflake.
 
 > **Important:** `scripts/load_to_snowflake.py` requires **Docker to be running and the `namenode` container to be up**. Start the Hadoop stack (Step 2) before running it.
