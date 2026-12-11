@@ -47,7 +47,7 @@ def get_snowflake_connection():
         warehouse=os.getenv("SNOWFLAKE_WAREHOUSE", "COMPUTE_WH"),
         database=os.getenv("SNOWFLAKE_DATABASE", "LOG_ANALYTICS_DB"),
         schema=os.getenv("SNOWFLAKE_SCHEMA", "RAW"),
-        role=os.getenv("SNOWFLAKE_ROLE", "ACCOUNTADMIN"),
+        role=os.getenv("SNOWFLAKE_ROLE", "LOGSTREAM_ETL"),
     )
 
 
