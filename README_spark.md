@@ -15,7 +15,8 @@ This module reads raw JSON server logs stored in Hadoop HDFS, enforces data qual
 4. **Storage (`HDFS` & `Snowflake`)**:
    - Writes cleaned logs to `hdfs://namenode:8020/processed_logs` in Snappy Parquet format, partitioned by `event_date` and coalesced to avoid small-file overhead.
    - Writes aggregated metrics to `hdfs://namenode:8020/aggregated_logs`.
-   - Optionally loads both datasets into Snowflake (`CLEAN_SERVER_LOGS` and `SERVICE_ENDPOINT_METRICS`) when Snowflake credentials are configured.
+   - The direct Spark to Snowflake write is disabled. Snowflake is loaded by scripts/load_to_snowflake.py from the Parquet files in HDFS.
+
 
 ## Output Schemas
 
