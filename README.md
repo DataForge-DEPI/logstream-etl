@@ -140,7 +140,7 @@ Airflow covers only the Snowflake-and-after part of the pipeline. Steps 2–5 ab
 ```bash
 docker compose -f docker-compose.airflow.yml up -d --build
 ```
-2. Open `http://localhost:8085` and sign in with the admin account configured for your local Airflow stack. Do not keep default credentials on any instance that is reachable beyond your own machine. Unpause **`log_analytics_etl_pipeline`** and click **Trigger DAG**. The DAG prepares its dbt profile, checks Snowflake RAW, then runs and tests dbt models:
+2. Open `http://localhost:8500` and sign in with the admin account configured for your local Airflow stack. Do not keep default credentials on any instance that is reachable beyond your own machine. Unpause **`log_analytics_etl_pipeline`** and click **Trigger DAG**. The DAG prepares its dbt profile, checks Snowflake RAW, then runs and tests dbt models:
    - `prepare_dbt_profile` → Generates isolated dbt credentials inside the container
    - `verify_snowflake_raw_data` → Validates non-empty source tables in `LOG_ANALYTICS_DB.RAW`
    - `dbt_connection_check` → Verifies Snowflake connectivity (`dbt debug`)
@@ -208,6 +208,6 @@ The dbt project defines **38 tests**: 20 on the `STAGING` models and 18 on the `
 ## Monitoring & Web Interfaces
 * **Hadoop HDFS NameNode:** `http://localhost:9870`
 * **Apache Spark UI:** `http://localhost:4040`
-* **Apache Airflow Web UI:** `http://localhost:8085`
+* **Apache Airflow Web UI:** `http://localhost:8500`
 * **Streamlit Analytics App:** `http://localhost:8501`
 * **Snowflake Web UI:** `https://app.snowflake.com/<region>/<account>`
