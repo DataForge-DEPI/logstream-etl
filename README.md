@@ -12,7 +12,7 @@ A capstone project: an end-to-end Data Engineering platform for ingesting, proce
 [Kafka Producer] ──▶ [Apache Kafka] ──▶ [Batch Consumer] ──▶ [Hadoop HDFS (/raw_logs)]
                                                                        │
                                                                        ▼
-[Streamlit & Power BI] ◀── [dbt Models] ◀── [Snowflake DWH] ◀── [PySpark Processing]
+[Streamlit & Power BI] ◀── [dbt Models] ◀── [Snowflake DWH] ◀── [PySpark + Snowflake Load]
                                        ▲                        ├─ /processed_logs
                                        │                        ├─ /aggregated_logs
                               [Apache Airflow]                  └─ /quarantine_logs
