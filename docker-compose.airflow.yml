@@ -42,7 +42,7 @@ services:
       airflow-init:
         condition: service_completed_successfully
     ports:
-      - "127.0.0.1:8085:8080"
+      - "127.0.0.1:8500:8080"
     env_file:
       - .env
     environment:
