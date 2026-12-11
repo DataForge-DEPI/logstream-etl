@@ -1,6 +1,6 @@
 # LogStream ETL — End-to-End Log Analytics Platform
 
-An enterprise-grade, end-to-end Data Engineering platform for ingesting, processing, modeling, orchestrating, and visualizing server logs—from real-time streaming to executive BI dashboards. Built as a capstone project under the **Digital Egypt Pioneers Initiative (DEPI)** by **DataForge-DEPI**.
+A capstone project: an end-to-end Data Engineering platform for ingesting, processing, modeling, orchestrating, and visualizing server logs—from real-time streaming to executive BI dashboards. Built under the **Digital Egypt Pioneers Initiative (DEPI)** by **DataForge-DEPI**.
 
 ---
 
@@ -16,6 +16,8 @@ An enterprise-grade, end-to-end Data Engineering platform for ingesting, process
                               [Apache Airflow]                  └─ /quarantine_logs
 ```
 
+**What Airflow orchestrates:** the `log_analytics_etl_pipeline` DAG prepares its dbt profile, checks Snowflake RAW, then runs and tests dbt models. It finishes by recording that the marts are ready for BI. The earlier stages — Kafka streaming, HDFS ingestion, PySpark processing, and the Snowflake load — run **outside the DAG** and are executed manually as described in the Quick Start below.
+
 ---
 
 ## Project Stages & Documentation
@@ -29,6 +31,55 @@ An enterprise-grade, end-to-end Data Engineering platform for ingesting, process
 | **5. Analytics Engineering** | dbt (Data Build Tool) | ✅ Completed | [README_dbt.md](./README_dbt.md) |
 | **6. Workflow Orchestration** | Apache Airflow (Docker) | ✅ Completed | [README_airflow.md](./README_airflow.md) |
 | **7. BI & Visualization** | Streamlit & Power BI Desktop | ✅ Completed | [README_dashboards.md](./README_dashboards.md) |
+
+---
+
+## Requirements
+
+Only items that are visible in the project's commands and files are listed here.
+
+* **Docker with Docker Compose** — the infrastructure (Kafka, Hadoop, Spark, Airflow) runs from the `docker-compose.*.yml` files, and the HDFS and Spark steps use `docker exec`.
+* **Python with `pip`** — the Quick Start installs these packages for you:
+  * `kafka-python` (Kafka producer and consumer scripts)
+  * `snowflake-connector-python` (Snowflake load script)
+  * `dashboard/requirements.txt` (Streamlit dashboard)
+  * `dbt-core` and `dbt-snowflake` are needed only if you run dbt locally outside Airflow (see [README_dbt.md](./README_dbt.md)).
+* **A Snowflake account** where you can run `sql/snowflake_setup.sql` after setting your own passwords (see the note in Step 5).
+* **Power BI Desktop** — only to open `dashboard/log_analytics.pbix`.
+
+> Minimum Python, Java, or hardware versions are not documented here.
+
+### Environment variables
+
+Copy `.env.example` to `.env` and fill in your own values. The variable names are:
+
+```text
+SNOWFLAKE_ACCOUNT
+SNOWFLAKE_USER
+SNOWFLAKE_PASSWORD
+SNOWFLAKE_ROLE
+SNOWFLAKE_WAREHOUSE
+SNOWFLAKE_DATABASE
+```
+
+Never commit your `.env` file or real credentials to Git.
+
+---
+
+## Repository Map
+
+| Path | Contents |
+|---|---|
+| `scripts/` | Pipeline scripts: `kafka_producer.py`, `kafka_consumer_hdfs.py`, `spark_batch_processor.py`, `load_to_snowflake.py` |
+| `sql/` | Snowflake provisioning script (`snowflake_setup.sql`) |
+| `dbt_project/` | dbt project: staging views, marts tables, and data quality tests |
+| `airflow/` | Airflow project files for the `log_analytics_etl_pipeline` DAG |
+| `dashboard/` | Streamlit app (`app.py`, `requirements.txt`) and the Power BI file (`log_analytics.pbix`) |
+| `.streamlit/` | Streamlit secrets template (`secrets.toml.example`) |
+| `docs/screenshots/` | Screenshots used in this README |
+| `docker-compose.*.yml` | Compose files for Kafka, Hadoop, Spark, and Airflow |
+| `.env.example` | Template of environment variable names for Snowflake access |
+| `README_*.md` | Per-stage documentation |
 
 ---
 
@@ -56,14 +107,22 @@ python scripts/kafka_producer.py --rate 0 --count 500000
 python scripts/kafka_consumer_hdfs.py
 ```
 
+> **Local demo only:** `chmod -R 777` makes these HDFS directories writable by everyone. It is acceptable for a local demo cluster. Do not use it on a shared or production cluster; grant only the permissions each user or service needs.
+
 ### 4. Run PySpark Batch Processing & Quality Quarantine
 ```bash
 docker exec -it spark-processor spark-submit --master local[*] /opt/spark/work-dir/scripts/spark_batch_processor.py
 ```
 
 ### 5. Configure Snowflake Data Warehouse & Security
-1. Run `sql/snowflake_setup.sql` in a **Snowflake Worksheet** to provision `COMPUTE_WH`, `LOG_ANALYTICS_DB`, schemas (`RAW`, `STAGING`, `MARTS`), and the read-only BI role (`DASHBOARD_READER` / `DASHBOARD_USER`).
-2. Load the processed Parquet datasets from HDFS into Snowflake:
+
+> **Before you run this step:** `sql/snowflake_setup.sql` contains placeholders, not passwords. Replace `<YOUR_PASSWORD_HERE>` with your own password for each user before executing it. Keep real credentials only in your local `.env` and `.streamlit/secrets.toml`, which must never be committed.
+
+1. Run `sql/snowflake_setup.sql` in a **Snowflake Worksheet** to provision `COMPUTE_WH`, `LOG_ANALYTICS_DB`, schemas (`RAW`, `STAGING`, `MARTS`), and the read-only BI role (`DASHBOARD_READER` / `DASHBOARD_USER`). Set your own password for `DATAFORGE_USER` and `DASHBOARD_USER` first.
+2. Load the processed Parquet datasets from HDFS into Snowflake.
+
+> **Important:** `scripts/load_to_snowflake.py` requires **Docker to be running and the `namenode` container to be up**. Start the Hadoop stack (Step 2) before running it.
+
 ```bash
 cp .env.example .env
 # Update .env with your Snowflake credentials
@@ -72,17 +131,20 @@ python scripts/load_to_snowflake.py
 ```
 
 ### 6. Orchestrate Transformations & Data Quality Tests with Apache Airflow
+
+Airflow covers only the Snowflake-and-after part of the pipeline. Steps 2–5 above (Kafka, HDFS, Spark, and the Snowflake load) are **not** part of the DAG and must be completed first.
+
 1. Start the containerized Airflow stack:
 ```bash
 docker compose -f docker-compose.airflow.yml up -d --build
 ```
-2. Open `http://localhost:8085` (credentials: `admin` / `admin`), unpause **`log_analytics_etl_pipeline`**, and click **Trigger DAG** to automatically run:
+2. Open `http://localhost:8085` and sign in with the admin account configured for your local Airflow stack. Do not keep default credentials on any instance that is reachable beyond your own machine. Unpause **`log_analytics_etl_pipeline`** and click **Trigger DAG**. The DAG prepares its dbt profile, checks Snowflake RAW, then runs and tests dbt models:
    - `prepare_dbt_profile` → Generates isolated dbt credentials inside the container
    - `verify_snowflake_raw_data` → Validates non-empty source tables in `LOG_ANALYTICS_DB.RAW`
    - `dbt_connection_check` → Verifies Snowflake connectivity (`dbt debug`)
    - `dbt_run_models` → Builds `STAGING` views and `MARTS` dimensional/fact tables
-   - `dbt_test_quality` → Executes 18+ automated schema and data integrity tests (`dbt test`)
-   - `notify_bi_dashboards_ready` → Certifies marts readiness for BI consumption
+   - `dbt_test_quality` → Executes the 38 dbt tests — 20 on `STAGING` and 18 on `MARTS` (`dbt test`)
+   - `notify_bi_dashboards_ready` → Records that the marts are ready for BI consumption
 
 ### 7. Launch Interactive BI Dashboards
 * **Streamlit Web App:**
@@ -98,12 +160,14 @@ streamlit run dashboard/app.py
 
 ## Data Architecture Layers
 
+> Row counts below come from a **reference run** of the pipeline. They are not guaranteed for every run and may differ with the generated data and your configuration.
+
 ### Hadoop HDFS Data Lake
 | HDFS Path | Layer | Description |
 |---|---|---|
 | `hdfs://namenode:8020/raw_logs` | **Bronze** | Raw JSON log batches ingested from Apache Kafka. |
-| `hdfs://namenode:8020/processed_logs` | **Silver** | Cleansed, enriched Parquet logs partitioned by `event_date` (500,000 rows). |
-| `hdfs://namenode:8020/aggregated_logs` | **Gold** | Pre-aggregated daily service & endpoint KPIs (36 summary rows). |
+| `hdfs://namenode:8020/processed_logs` | **Silver** | Cleansed, enriched Parquet logs partitioned by `event_date` (500,000 events in the reference run). |
+| `hdfs://namenode:8020/aggregated_logs` | **Gold** | Pre-aggregated daily service & endpoint KPIs (36 summary rows in the reference run). |
 | `hdfs://namenode:8020/quarantine_logs` | **Quarantine** | Malformed or invalid log records tagged with `dq_failure_reason`. |
 
 ### Snowflake Cloud Data Warehouse (`LOG_ANALYTICS_DB`)
@@ -113,7 +177,10 @@ streamlit run dashboard/app.py
 | `STAGING.STG_PROCESSED_LOGS` & `STG_AGGREGATED_LOGS` | **Staging** | Standardized dbt views with latency tiers and HTTP status classifications. |
 | `MARTS.DIM_SERVICES` | **Marts** | Service and endpoint dimension table with surrogate keys. |
 | `MARTS.FCT_LOG_EVENTS` | **Marts** | Granular fact table capturing request timestamps, status codes, and latency. |
-| `MARTS.MART_DAILY_SERVICE_KPIS` | **Marts** | Executive KPI mart (`total_requests`, `error_rate_pct`, `avg_response_time_ms`, `max_response_time_ms`). |
+| `MARTS.MART_DAILY_SERVICE_KPIS` | **Marts** | Executive KPI mart (`total_requests`, `error_requests`, `error_rate_pct`, `avg_response_time_ms`, `max_response_time_ms`, `unique_users`, `dbt_updated_at`). |
+
+### dbt Data Quality Tests
+The dbt project defines **38 tests**: 20 on the `STAGING` models and 18 on the `MARTS` models. The screenshot `docs/screenshots/stage5_dbt/dbt_test.jpg` documents all 38 passing in a previous run; the tests were not re-run when this README was updated.
 
 ---
 
@@ -123,7 +190,7 @@ streamlit run dashboard/app.py
 ![Airflow DAG Graph](docs/screenshots/stage6_airflow/airflow_dag_success.png)
 
 ### dbt Transformations & Snowflake Marts
-| dbt Run Execution | dbt Quality Tests |
+| dbt Run Execution | dbt Quality Tests (38 tests, previous run) |
 |---|---|
 | ![dbt run](docs/screenshots/stage5_dbt/dbt_run.jpg) | ![dbt test](docs/screenshots/stage5_dbt/dbt_test.jpg) |
 
@@ -138,7 +205,7 @@ streamlit run dashboard/app.py
 
 ## Monitoring & Web Interfaces
 * **Hadoop HDFS NameNode:** `http://localhost:9870`
-* **Apache Spark Master UI:** `http://localhost:4040`
+* **Apache Spark UI:** `http://localhost:4040`
 * **Apache Airflow Web UI:** `http://localhost:8085`
 * **Streamlit Analytics App:** `http://localhost:8501`
 * **Snowflake Web UI:** `https://app.snowflake.com/<region>/<account>`
