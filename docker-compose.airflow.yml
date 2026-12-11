@@ -26,13 +26,13 @@ services:
       - -c
       - |
         airflow db migrate &&
-        airflow users create \
+        (airflow users create \
           --username admin \
           --firstname Ahmed \
           --lastname Galal \
           --role Admin \
           --email admin@dataforge.local \
-          --password admin  || true
+          --password admin  || true)
 
   airflow-webserver:
     build: ./airflow
