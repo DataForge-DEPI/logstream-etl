@@ -2,6 +2,8 @@
 
 A capstone project: an end-to-end Data Engineering platform for ingesting, processing, modeling, orchestrating, and visualizing server logs—from real-time streaming to executive BI dashboards. Built under the **Digital Egypt Pioneers Initiative (DEPI)** by **DataForge-DEPI**.
 
+[![LogStream ETL Infographic](docs/images/logstream_infographic.png)](docs/images/logstream_infographic.png)
+
 ---
 
 ## Pipeline Architecture
