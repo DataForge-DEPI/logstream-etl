@@ -233,8 +233,19 @@ if not selected_services or not selected_platforms:
     st.info("Select at least one Service and one Platform from the sidebar.")
     st.stop()
 
-svc_clause, svc_params = build_in_clause("SERVICE", selected_services, all_services)
-plat_clause, plat_params = build_in_clause("PLATFORM", selected_platforms, all_platforms)
+# When every option is selected, skip the IN filter entirely so rows with a
+# NULL service or platform are counted too. A `SERVICE IN (...)` list never
+# matches NULL, which silently under-counted the KPI cards.
+svc_clause, svc_params = (
+    ("", ())
+    if set(selected_services) >= set(all_services)
+    else build_in_clause("SERVICE", selected_services, all_services)
+)
+plat_clause, plat_params = (
+    ("", ())
+    if set(selected_platforms) >= set(all_platforms)
+    else build_in_clause("PLATFORM", selected_platforms, all_platforms)
+)
 
 kpi_where = f"WHERE EVENT_DATE BETWEEN %s AND %s{svc_clause}"
 kpi_params = (start_date, end_date, *svc_params)
