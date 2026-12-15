@@ -2,7 +2,23 @@
 
 A capstone project: an end-to-end Data Engineering platform for ingesting, processing, modeling, orchestrating, and visualizing server logs—from real-time streaming to executive BI dashboards. Built under the **Digital Egypt Pioneers Initiative (DEPI)** by **DataForge-DEPI**.
 
+**Live application:** https://logstream-etl.streamlit.app/
+
 [![LogStream ETL Infographic](docs/images/logstream_infographic.png)](docs/images/logstream_infographic.png)
+
+---
+
+## Team
+
+- **Team name:** DataForge-DEPI
+
+**Members**
+
+- **Ahmed Galal** - Team Leader (HDFS, Snowflake, Airflow, DevOps)
+- **Ahmed Ali Shawki** - Streaming ingestion (Kafka)
+- **Mohamed Mahmoud Desouky** - PySpark cleaning and quarantine
+- **Hossam Elsayed Saber** - dbt staging, marts and tests
+- **Yousif Ibraheam Mohamed** - Dashboards and analytics (Streamlit, Power BI)
 
 ---
 
@@ -24,15 +40,15 @@ A capstone project: an end-to-end Data Engineering platform for ingesting, proce
 
 ## Project Stages & Documentation
 
-| Stage | Component / Tool | Status | Documentation |
-|---|---|---|---|
-| **1. Streaming Ingestion** | Apache Kafka & Zookeeper | ✅ Completed | [README_kafka.md](./README_kafka.md) |
-| **2. Distributed Data Lake** | Hadoop HDFS (`namenode` & `datanode`) | ✅ Completed | [README_hdfs.md](./README_hdfs.md) |
-| **3. Batch Processing & Cleaning** | Apache Spark (PySpark) | ✅ Completed | [README_spark.md](./README_spark.md) |
-| **4. Cloud Data Warehouse** | Snowflake (`RAW`, `STAGING`, `MARTS`) | ✅ Completed | [README_snowflake.md](./README_snowflake.md) |
-| **5. Analytics Engineering** | dbt (Data Build Tool) | ✅ Completed | [README_dbt.md](./README_dbt.md) |
-| **6. Workflow Orchestration** | Apache Airflow (Docker) | ✅ Completed | [README_airflow.md](./README_airflow.md) |
-| **7. BI & Visualization** | Streamlit & Power BI Desktop | ✅ Completed | [README_dashboards.md](./README_dashboards.md) |
+| Stage | Component / Tool | Documentation |
+|---|---|---|
+| **1. Streaming Ingestion** | Apache Kafka & Zookeeper | [README_kafka.md](./README_kafka.md) |
+| **2. Distributed Data Lake** | Hadoop HDFS (`namenode` & `datanode`) | [README_hdfs.md](./README_hdfs.md) |
+| **3. Batch Processing & Cleaning** | Apache Spark (PySpark) | [README_spark.md](./README_spark.md) |
+| **4. Cloud Data Warehouse** | Snowflake (`RAW`, `STAGING`, `MARTS`) | [README_snowflake.md](./README_snowflake.md) |
+| **5. Analytics Engineering** | dbt (Data Build Tool) | [README_dbt.md](./README_dbt.md) |
+| **6. Workflow Orchestration** | Apache Airflow (Docker) | [README_airflow.md](./README_airflow.md) |
+| **7. BI & Visualization** | Streamlit & Power BI Desktop | [README_dashboards.md](./README_dashboards.md) |
 
 ---
 
@@ -50,8 +66,7 @@ Only items that are visible in the project's commands and files are listed here.
 * **Power BI Desktop** — only to open `dashboard/log_analytics.pbix`.
 
 > Minimum Python, Java, or hardware versions are not documented here.
-
-### Environment variables
+[12/15/2026 7:53 PM] Instinct: ### Environment variables
 
 Copy `.env.example` to `.env` and fill in your own values. The variable names are:
 
@@ -131,8 +146,7 @@ cp .env.example .env
 python -m pip install snowflake-connector-python python-dotenv
 python scripts/load_to_snowflake.py
 ```
-
-### 6. Orchestrate Transformations & Data Quality Tests with Apache Airflow
+[12/15/2026 7:53 PM] Instinct: ### 6. Orchestrate Transformations & Data Quality Tests with Apache Airflow
 
 Airflow covers only the Snowflake-and-after part of the pipeline. Steps 2–5 above (Kafka, HDFS, Spark, and the Snowflake load) are **not** part of the DAG and must be completed first.
 
@@ -190,8 +204,7 @@ The dbt project defines **38 tests**: 20 on the `STAGING` models and 18 on the `
 
 ### Apache Airflow Orchestration (`log_analytics_etl_pipeline`)
 ![Airflow DAG Graph](docs/screenshots/stage6_airflow/airflow_dag_success.png)
-
-### dbt Transformations & Snowflake Marts
+[12/15/2026 7:53 PM] Instinct: ### dbt Transformations & Snowflake Marts
 | dbt Run Execution | dbt Quality Tests (38 tests, previous run) |
 |---|---|
 | ![dbt run](docs/screenshots/stage5_dbt/dbt_run.jpg) | ![dbt test](docs/screenshots/stage5_dbt/dbt_test.jpg) |
